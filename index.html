@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Force & Motion Runner</title>
+<style>
+body { font-family:Arial; background:#222; color:white; text-align:center; }
+.screen { display:none; }
+.active { display:block; }
+
+#game {
+ width:600px; height:350px; margin:auto;
+ background:#eaeaea; position:relative; overflow:hidden;
+}
+
+#player {
+ width:50px; height:30px;
+ background:#3a86ff;
+ position:absolute; bottom:10px; left:275px;
+}
+
+.item {
+ width:30px; height:30px;
+ position:absolute; top:0;
+}
+
+.good { background:#2ecc71; }
+.bad { background:#e63946; }
+</style>
+</head>
+
+<body tabindex="0">
+
+<div id="start" class="screen active">
+<h1>⚙️ Force & Motion Runner</h1>
+<p>Apply forces and avoid friction!</p>
+<button onclick="startGame()">Start</button>
+</div>
+
+<div id="play" class="screen">
+<p>
+Points: <span id="points">0</span> |
+⭐ <span id="stars">0</span> |
+Level <span id="level">1</span> |
+⏱ <span id="time">30</span>
+</p>
+<div id="game">
+ <div id="player"></div>
+</div>
+</div>
+
+<div id="end" class="screen">
+<h1>Motion Complete!</h1>
+<p>Points: <span id="fp"></span></p>
+<p>Stars: <span id="fs"></span></p>
+<p>Level Reached: <span id="fl"></span></p>
+<button onclick="location.reload()">Play Again</button>
+</div>
+
+<script>
+let points=0, stars=0, level=1, time=30;
+const game=document.getElementById("game");
+const player=document.getElementById("player");
+
+window.addEventListener("keydown", e=>{
+ e.preventDefault();
+ if(e.key==="ArrowLeft" && player.offsetLeft>0)
+   player.style.left=player.offsetLeft-20+"px";
+ if(e.key==="ArrowRight" && player.offsetLeft<550)
+   player.style.left=player.offsetLeft+20+"px";
+});
+
+function startGame(){
+ switchScreen("play");
+ document.body.focus();
+ spawnItems();
+ timer=setInterval(()=>{
+  time--;
+  timeEl.innerText=time;
+  if(time%10===0){ level++; levelEl.innerText=level; }
+  if(time<=0) endGame();
+ },1000);
+}
+
+function spawnItems(){
+ setInterval(()=>{
+  let item=document.createElement("div");
+  let good=Math.random()>0.4;
+  item.className="item "+(good?"good":"bad");
+  item.style.left=Math.random()*570+"px";
+  game.appendChild(item);
+
+  let fall=setInterval(()=>{
+   item.style.top=item.offsetTop+(2+level)+"px";
+   if(item.offsetTop>320){
+    if(collide(item)){
+     if(good){ points+=10; stars++; }
+     else points-=5;
+     updateHUD();
+    }
+    clearInterval(fall);
+    item.remove();
+   }
+  },20);
+ },700);
+}
+
+function collide(i){
+ return !(player.offsetLeft>i.offsetLeft+30 ||
+ player.offsetLeft+50<i.offsetLeft ||
+ player.offsetTop>i.offsetTop+30 ||
+ player.offsetTop+30<i.offsetTop);
+}
+
+function updateHUD(){
+ pointsEl.innerText=points;
+ starsEl.innerText=stars;
+}
+
+function endGame(){
+ fp.innerText=points;
+ fs.innerText=stars;
+ fl.innerText=level;
+ switchScreen("end");
+}
+
+function switchScreen(id){
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+}
+
+const pointsEl=document.getElementById("points");
+const starsEl=document.getElementById("stars");
+const levelEl=document.getElementById("level");
+const timeEl=document.getElementById("time");
+</script>
+</body>
+</html>
